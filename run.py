@@ -264,8 +264,19 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     document = read_json(args.params)
-    provenance_path = ROOT / document.get('provenance_file', 'source_provenance.json')
-    provenance = read_json(provenance_path)
+    # The source-only package keeps the dataset checksums in the fixed
+    # parameter file; recorded caches and reference scores are not bundled.
+    provenance = {
+        'datasets': {
+            name: {
+                'data_sha256': spec['data_sha256'],
+                'encoding': {},
+                'structure_cache_sha256': None,
+                'reference_bank_sha256': None,
+            }
+            for name, spec in document['datasets'].items()
+        }
+    }
     args.reference_dir = ROOT / document.get('reference_scores_dir', 'reference_results/scores')
     aliases = {d.lower(): d for d in DATASETS}
     aliases.update({'t-finance': 'tfinance', 't_finance': 'tfinance'})
@@ -299,7 +310,7 @@ def main(argv=None):
     output.mkdir(parents=True, exist_ok=True)
     run = {'started_utc': datetime.now(timezone.utc).isoformat(), 'datasets': list(targets), 'complete': False,
            'params_sha256': sha256(args.params), 'params_file': str(args.params.resolve()),
-           'provenance_file': str(provenance_path.resolve()), 'reference_scores_dir': str(args.reference_dir.resolve()),
+           'reference_scores_dir': str(args.reference_dir.resolve()),
            'python': sys.version, 'torch': torch.__version__,
            'numpy': np.__version__, 'scipy': scipy.__version__, 'scikit_learn': sklearn.__version__,
            'cuda': torch.version.cuda, 'gpu': torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,

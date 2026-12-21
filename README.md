@@ -17,7 +17,7 @@ This package contains the method implementation and the seven benchmark datasets
 - `dataset/`: the seven benchmark MAT files (`cora`, `Amazon`, `tolokers`, `elliptic`,
   `questions`, `tfinance`, `YelpChi`).
 - `tests/`: unit tests for the core numerical components.
-- `requirements.txt`, `requirements-test.txt`, `source_provenance_20261018.json`.
+- `requirements.txt`, `requirements-test.txt`.
 
 ## Environment
 
